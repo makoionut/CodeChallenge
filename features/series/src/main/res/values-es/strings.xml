@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="series_title_library">Biblioteca de Series</string>
+    <string name="series_screen_title">Series</string>
+    <string name="series_action_toggle_theme">Cambiar tema</string>
+    <string name="series_search_hint">Buscar series…</string>
+    <string name="series_filter_favorites">Favoritos</string>
+    <string name="series_section_top_popular">Top 7 Popular</string>
+    <string name="series_section_catalog">Todas las Series</string>
+    <string name="series_error_network">Algo salió mal. Verifica tu conexión e inténtalo de nuevo.</string>
+    <string name="series_error_empty_search">No se encontraron series para tu búsqueda.</string>
+    <string name="series_error_empty_filters">Ninguna serie coincide con los filtros seleccionados.</string>
+    <string name="series_action_retry">Reintentar</string>
+    <string name="series_action_clear_search">Limpiar búsqueda</string>
+    <string name="series_rating_accessibility">Calificación %1$s</string>
+    <string name="series_favorite_accessibility">Alternar favorito para %1$s</string>
+</resources>

@@ -16,6 +16,7 @@ dependencies {
     implementation(libs.bundles.common)
     implementation(libs.bundles.compose)
     implementation(libs.bundles.koin)
+    implementation(libs.retrofit.core)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 

@@ -28,6 +28,8 @@ rootProject.name = "ChallengeIberia"
 include(":app")
 include(":core:common")
 include(":core:resources")
+include(":features:series")
 
 project(":core:common").projectDir = file("core/common")
 project(":core:resources").projectDir = file("core/resources")
+project(":features:series").projectDir = file("features/series")

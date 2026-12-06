@@ -94,6 +94,7 @@ dependencies {
     // Features & Core
     implementation(project(":core:common"))
     implementation(project(":core:resources"))
+    implementation(project(":features:series"))
 }
 
 secrets {
