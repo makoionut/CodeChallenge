@@ -56,6 +56,7 @@ fun SeriesScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     LaunchedEffect(Unit) {
         viewModel.effects.collect { effect ->
@@ -63,10 +64,11 @@ fun SeriesScreen(
                 is SeriesUiEffect.ShowSnackbar -> {
                     snackbarHostState.showSnackbar(
                         when (effect.errorCode) {
-                            SeriesError.NETWORK -> "Network error"
-                            SeriesError.TIMEOUT -> "Timeout"
-                            SeriesError.HTTP -> "Server error"
-                            SeriesError.UNKNOWN -> "Unexpected error"
+                            SeriesError.NETWORK,
+                            SeriesError.TIMEOUT,
+                            SeriesError.HTTP,
+                            SeriesError.UNKNOWN,
+                            -> context.getString(R.string.series_error_network)
                         },
                     )
                 }

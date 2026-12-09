@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.challengeiberia.features.series.R
 import com.challengeiberia.features.series.domain.model.Series
+import com.challengeiberia.features.series.presentation.utils.localizeGenre
 
 /**
  * Vertical catalog list with poster left and details right (REQ-04).
@@ -60,6 +61,7 @@ fun SeriesVerticalList(
  * Catalog row: poster left (Coil AsyncImage), details right: name, genre,
  * year, rating, 2–3 line synopsis.
  */
+@Suppress("LongMethod")
 @Composable
 fun SeriesListItem(
     show: Series,
@@ -93,11 +95,16 @@ fun SeriesListItem(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = listOf(
-                    show.genres.firstOrNull(),
+                text = listOfNotNull(
+                    show.genres.firstOrNull()?.let { localizeGenre(it) },
                     show.premieredYear?.toString(),
-                    show.rating?.let { stringResource(R.string.series_rating_accessibility, it.toString()) },
-                ).filterNotNull().joinToString(" · "),
+                    show.rating?.let {
+                        stringResource(
+                            R.string.series_rating_accessibility,
+                            it.toString(),
+                        )
+                    },
+                ).joinToString(" · "),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

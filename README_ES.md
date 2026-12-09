@@ -6,7 +6,7 @@
 
 > **Idiomas**: [English](README.md) | [Español](README_ES.md)
 
-> Este proyecto fue construido utilizando [HarnessAndroid](https://github.com/makoionut/HarnessAndroid) como plantilla inicial — un repositorio público de mi propiedad, diseñado para iniciar aplicaciones Android profesionales.
+> Este proyecto fue construido utilizando [HarnessAndroid](https://github.com/makoionut/HarnessAndroid) como plantilla inicial — un repositorio público de mi autoría, diseñado para iniciar aplicaciones Android profesionales preparadas para la integración y colaboración autónoma con agentes de IA siguiendo Desarrollo Guiado por Especificaciones (Spec-Driven Development / SDD).
 
 ---
 
@@ -94,9 +94,9 @@ graph TD
 ```
 ---
 
-## 🤖 Flujo de Trabajo del Agente de IA (3 Modos de Operación)
+## 🤖 Flujo de Trabajo del Agente de IA (3 Modos de Operación SDD)
 
-El trabajo autónomo se estructura en tres modos estrictamente separados, cada uno con su propio protocolo bajo `.agent/rules/`, la integración del skill de accesibilidad (`accessibility-audit`) y una **Puerta Humana** obligatoria antes de avanzar:
+El trabajo autónomo mediante agentes de IA está diseñado bajo el enfoque **Spec-Driven Development (SDD)**. Se estructura en tres modos estrictamente separados, cada uno con su propio protocolo bajo `.agent/rules/`, la integración del skill de accesibilidad (`accessibility-audit`) y una **Puerta Humana** obligatoria antes de avanzar:
 
 ```mermaid
 graph TD

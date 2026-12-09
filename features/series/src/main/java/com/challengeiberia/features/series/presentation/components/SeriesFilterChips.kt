@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.challengeiberia.features.series.R
+import com.challengeiberia.features.series.presentation.utils.localizeGenre
 
 /**
  * Quick filter chips: the "Favorites" toggle chip plus up to
@@ -43,7 +44,7 @@ fun SeriesFilterChips(
             FilterChip(
                 selected = selectedGenre == genre,
                 onClick = { onGenreSelected(if (selectedGenre == genre) null else genre) },
-                label = { Text(genre) },
+                label = { Text(localizeGenre(genre)) },
             )
         }
     }

@@ -32,4 +32,34 @@
     <string name="series_details_runtime_minutes">%1$d min</string>
     <string name="series_details_official_site_label">Sitio oficial</string>
     <string name="series_details_error_network">No se pudieron cargar los detalles de la serie. Verifica tu conexión e inténtalo de nuevo.</string>
+
+    <!-- Genre localizations -->
+    <string name="genre_action">Acción</string>
+    <string name="genre_adventure">Aventura</string>
+    <string name="genre_anime">Anime</string>
+    <string name="genre_children">Infantil</string>
+    <string name="genre_comedy">Comedia</string>
+    <string name="genre_crime">Crimen</string>
+    <string name="genre_drama">Drama</string>
+    <string name="genre_family">Familiar</string>
+    <string name="genre_fantasy">Fantasía</string>
+    <string name="genre_history">Historia</string>
+    <string name="genre_horror">Terror</string>
+    <string name="genre_legal">Legal</string>
+    <string name="genre_medical">Medicina</string>
+    <string name="genre_music">Música</string>
+    <string name="genre_mystery">Misterio</string>
+    <string name="genre_romance">Romance</string>
+    <string name="genre_science_fiction">Ciencia Ficción</string>
+    <string name="genre_sports">Deportes</string>
+    <string name="genre_supernatural">Sobrenatural</string>
+    <string name="genre_thriller">Suspenso</string>
+    <string name="genre_war">Guerra</string>
+    <string name="genre_western">Western</string>
+
+    <!-- Status localizations -->
+    <string name="status_running">En emisión</string>
+    <string name="status_ended">Finalizada</string>
+    <string name="status_to_be_determined">Por determinar</string>
+    <string name="status_in_development">En desarrollo</string>
 </resources>

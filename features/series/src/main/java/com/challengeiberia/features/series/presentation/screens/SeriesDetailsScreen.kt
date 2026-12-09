@@ -54,6 +54,8 @@ import com.challengeiberia.features.series.domain.model.SeriesDetails
 import com.challengeiberia.features.series.presentation.contracts.SeriesDetailsUiEffect
 import com.challengeiberia.features.series.presentation.contracts.SeriesDetailsUiEvent
 import com.challengeiberia.features.series.presentation.contracts.SeriesDetailsUiState
+import com.challengeiberia.features.series.presentation.utils.localizeGenre
+import com.challengeiberia.features.series.presentation.utils.localizeStatus
 import com.challengeiberia.features.series.presentation.viewmodels.SeriesDetailsViewModel
 
 /**
@@ -223,10 +225,14 @@ private fun SeriesDetailsInfoSection(details: SeriesDetails) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        InfoRow(label = stringResource(R.string.series_details_status_label), value = details.status)
+        InfoRow(
+            label = stringResource(R.string.series_details_status_label),
+            value = details.status?.let { localizeStatus(it) },
+        )
         InfoRow(
             label = stringResource(R.string.series_details_genres_label),
-            value = details.genres.joinToString(", ").takeIf { it.isNotEmpty() },
+            value = details.genres.map { localizeGenre(it) }
+                .joinToString(", ").takeIf { it.isNotEmpty() },
         )
         InfoRow(label = stringResource(R.string.series_details_premiere_label), value = details.premieredDate)
         InfoRow(label = stringResource(R.string.series_details_ended_label), value = details.endedDate)

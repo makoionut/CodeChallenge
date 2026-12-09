@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.challengeiberia.features.series.R
 import com.challengeiberia.features.series.domain.model.Series
+import com.challengeiberia.features.series.presentation.utils.localizeGenre
 
 /**
  * Horizontally scrolling carousel with the top 7 popular shows (REQ-02).
@@ -119,7 +120,7 @@ private fun TopPopularCardDetails(
 ) {
     Column(modifier = modifier.padding(10.dp)) {
         Text(
-            text = show.genres.firstOrNull().orEmpty(),
+            text = show.genres.firstOrNull()?.let { localizeGenre(it) }.orEmpty(),
             style = MaterialTheme.typography.labelSmall,
             color = Color.White,
         )

@@ -6,7 +6,7 @@
 
 > **Languages**: [English](README.md) | [Español](README_ES.md)
 
->This project was built using [HarnessAndroid](https://github.com/makoionut/HarnessAndroid) as the starting template — a public repository of my own ownership, designed for bootstrapping professional Android applications.
+> This project was built using [HarnessAndroid](https://github.com/makoionut/HarnessAndroid) as the starting template — a public repository of my own authorship, designed for bootstrapping professional Android applications prepared for seamless autonomous AI agent collaboration following Spec-Driven Development (SDD).
 
 ---
 
@@ -96,9 +96,9 @@ graph TD
 ---
 
 
-## 🤖 AI Agent Workflow (3 Operating Modes)
+## 🤖 AI Agent Workflow (3 Operating Modes - SDD)
 
-Autonomous work is structured in three strictly separated modes, each with its own protocol under `.agent/rules/`, integration of the accessibility skill (`accessibility-audit`), and a mandatory **Human Gate** before moving forward:
+Autonomous AI agent collaboration is built upon **Spec-Driven Development (SDD)**. It is structured in three strictly separated operating modes, each with its own protocol under `.agent/rules/`, integration of the accessibility skill (`accessibility-audit`), and a mandatory **Human Gate** before moving forward:
 
 ```mermaid
 graph TD
