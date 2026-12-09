@@ -140,6 +140,14 @@ Inclusive design is a first-class citizen in ChallengeIberia. Every UI component
 
 ---
 
+## 📱 How it Looks
+
+<p align="center">
+  <img src="screen_recording.gif" width="300" alt="ChallengeIberia App Preview" />
+</p>
+
+---
+
 ## 🧰 Technology Stack & Bundles
 
 Centralized in `gradle/libs.versions.toml`:

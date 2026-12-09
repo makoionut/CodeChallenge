@@ -138,6 +138,14 @@ El diseño inclusivo es ciudadano de primera clase en ChallengeIberia. Cada comp
 
 ---
 
+## 📱 Así se ve
+
+<p align="center">
+  <img src="screen_recording.gif" width="300" alt="Vista previa de la aplicación ChallengeIberia" />
+</p>
+
+---
+
 ## 🧰 Stack Tecnológico y Bundles
 
 Centralizado en `gradle/libs.versions.toml`:
