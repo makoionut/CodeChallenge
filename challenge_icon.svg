@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+  <defs>
+    <linearGradient id="iberiaBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E30613" />
+      <stop offset="100%" stop-color="#9E0005" />
+    </linearGradient>
+    <linearGradient id="yellowAcc" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFDD00" />
+      <stop offset="100%" stop-color="#F39200" />
+    </linearGradient>
+  </defs>
+  <!-- Background with rounded app icon radius -->
+  <rect width="108" height="108" rx="26" fill="url(#iberiaBg)" />
+
+  <!-- Stylized Iberia Wing / Avian Tail Emblem -->
+  <!-- Main Red Wing Shape -->
+  <path d="M30,76 C30,50 48,34 78,30 C64,48 56,66 52,88 C42,88 34,83 30,76 Z" fill="#FFFFFF" opacity="0.1" />
+  <path d="M34,72 C36,50 52,36 78,32 C64,50 56,68 52,84 C44,84 38,78 34,72 Z" fill="#FFFFFF" />
+
+  <!-- Yellow Dynamic Ribbon Accent -->
+  <path d="M44,58 C52,46 66,38 80,34 C72,46 62,58 58,74 C52,74 48,67 44,58 Z" fill="url(#yellowAcc)" />
+</svg>

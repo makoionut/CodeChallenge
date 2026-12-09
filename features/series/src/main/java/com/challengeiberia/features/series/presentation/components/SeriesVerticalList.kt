@@ -1,5 +1,6 @@
 package com.challengeiberia.features.series.presentation.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,7 +37,7 @@ import com.challengeiberia.features.series.domain.model.Series
 @Composable
 fun SeriesVerticalList(
     shows: List<Series>,
-    onFavoriteToggled: (Long) -> Unit,
+    onFavoriteToggled: (Series) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(bottom = 16.dp),
 ) {
@@ -62,11 +63,15 @@ fun SeriesVerticalList(
 @Composable
 fun SeriesListItem(
     show: Series,
-    onFavoriteToggled: (Long) -> Unit,
+    onFavoriteToggled: (Series) -> Unit,
     modifier: Modifier = Modifier,
+    onShowClick: (Long) -> Unit = {},
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable { onShowClick(show.id) }
+            .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Top,
     ) {
@@ -106,7 +111,7 @@ fun SeriesListItem(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        IconButton(onClick = { onFavoriteToggled(show.id) }) {
+        IconButton(onClick = { onFavoriteToggled(show) }) {
             Icon(
                 imageVector = if (show.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                 contentDescription = stringResource(R.string.series_favorite_accessibility, show.name),

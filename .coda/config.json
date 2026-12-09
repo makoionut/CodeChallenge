@@ -1,8 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Edit(//Users/john.arboleda/Development/Android/Challenge/ChallengeIberia/AGENTS.md)",
-      "Write(//Users/john.arboleda/Development/Android/Challenge/ChallengeIberia/core/common/src/main/java/com/challengeiberia/core/common/network/SafeApiCall.kt)"
-    ]
-  }
-}

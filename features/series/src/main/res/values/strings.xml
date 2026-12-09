@@ -14,4 +14,22 @@
     <string name="series_action_clear_search">Clear search</string>
     <string name="series_rating_accessibility">Rating %1$s</string>
     <string name="series_favorite_accessibility">Toggle favorite for %1$s</string>
+
+    <string name="series_details_screen_title">Series Details</string>
+    <string name="series_details_action_back">Back</string>
+    <string name="series_details_section_info">Information</string>
+    <string name="series_details_section_cast">Cast</string>
+    <string name="series_details_status_label">Status</string>
+    <string name="series_details_genres_label">Genres</string>
+    <string name="series_details_premiere_label">Premiere</string>
+    <string name="series_details_ended_label">Ended</string>
+    <string name="series_details_rating_label">Rating</string>
+    <string name="series_details_language_label">Language</string>
+    <string name="series_details_type_label">Type</string>
+    <string name="series_details_network_label">Network</string>
+    <string name="series_details_schedule_label">Schedule</string>
+    <string name="series_details_runtime_label">Average runtime</string>
+    <string name="series_details_runtime_minutes">%1$d min</string>
+    <string name="series_details_official_site_label">Official site</string>
+    <string name="series_details_error_network">Could not load the series details. Check your connection and try again.</string>
 </resources>

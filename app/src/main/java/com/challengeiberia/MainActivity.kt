@@ -26,13 +26,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             val systemInDarkTheme = isSystemInDarkTheme()
             var isDarkTheme by remember { mutableStateOf(systemInDarkTheme) }
-            // Los iconos de la status bar deben reaccionar al tema de la app,
-            // no solo al del sistema.
             enableEdgeToEdge(
                 statusBarStyle = SystemBarStyle.auto(
                     Color.TRANSPARENT,
                     Color.TRANSPARENT,
-                    detectDarkMode = { resources -> isDarkTheme },
+                    detectDarkMode = { _ -> isDarkTheme },
                 ),
             )
             ChallengeIberiaTheme(darkTheme = isDarkTheme) {

@@ -1,12 +1,29 @@
 <p align="center">
-  <img src="harness_icon.svg" width="96" alt="ChallengeIberia Launcher Icon" />
+  <img src="challenge_icon.svg" width="96" alt="ChallengeIberia Launcher Icon" />
 </p>
 
 # ChallengeIberia 🚀
 
-> *"Oval glasses. Impeccable modular boundaries. Clean Architecture that runs on the first build."*
+> **Languages**: [English](README.md) | [Español](README_ES.md)
 
-Welcome to **ChallengeIberia** — a production-grade, multi-module Android template crafted for strict architectural compliance, bulletproof testability, and autonomous AI agent workflows. This repository is your battle-tested starting point for building uncompromising Android applications from scratch.
+>This project was built using [HarnessAndroid](https://github.com/makoionut/HarnessAndroid) as the starting template — a public repository of my own ownership, designed for bootstrapping professional Android applications.
+
+---
+
+
+## 📡 Remote Data Source: TVmaze API
+
+The Series feature is powered by the [TVmaze API](https://www.tvmaze.com/api) — a free, open REST API for TV show information. No API key or authentication is required.
+
+- **Base URL**: `https://api.tvmaze.com`
+- **No auth, no rate-limit token**: TVmaze allows anonymous access with a fair-use limit (~20 requests / 10s per IP), which is sufficient for this app's read-only usage.
+- **Data provided**: show names, posters, genres, premiere dates, ratings, summaries (HTML, sanitized in the mappers), schedules and cast members.
+
+- **Endpoints used**:
+  - `GET /shows?page={n}` — paginated catalog of shows (used for the catalog and the top popular carousel).
+  - `GET /search/shows?q={query}` — show search by name.
+  - `GET /shows/{id}` — full show details (schedule, genres, rating, summary, image).
+  - `GET /shows/{id}/cast` — show cast members.
 
 ---
 
@@ -31,16 +48,7 @@ graph TD
     A --> E
 ```
 
-### 2. Multi-Module Topology & Dependency Matrix
-
-| Module | Depends On | Description |
-| :--- | :--- | :--- |
-| **`:app`** | All Core & Feature modules | Entry point, Koin initialization, Central NavHost |
-| **`:core:common`** | `:core:resources` | Base abstractions (`BaseViewModel`, `Resource<T>`, `UiText`, safe API calls) |
-| **`:core:resources`** | None | Design system (Material 3 Themes, Colors, Typography, Strings) |
-| **`:features:*`** | `:core:common`, `:core:resources` | Scalable feature modules (Domain, Data, Presentation). **No horizontal dependencies between features.** |
-
-### 3. Clean Architecture & MVVM + UDF Layer Flow
+### 2. Clean Architecture & MVVM + UDF Layer Flow
 ```mermaid
 graph LR
     subgraph Presentation Layer
@@ -60,7 +68,21 @@ graph LR
     end
 ```
 
-### 4. Quality Harness & Verification Pipeline
+### 3. Concurrency, Debounce & Job Cancellation
+- **Structured Concurrency**: All asynchronous operations and network requests are managed strictly via `viewModelScope` and structured coroutines (`Dispatchers.IO`), with `GlobalScope` strictly prohibited.
+- **Search Debounce & Job Cancellation**: As-you-type search queries are throttled with a **400 ms debounce** (`delay(400.milliseconds)`). Every new keystroke cancels the in-flight search `Job` (`searchJob?.cancel()`), preventing network congestion and race conditions where slower obsolete responses could overwrite newer ones. An atomic sequence token (`searchSequence`) provides an extra layer of safety.
+
+### 4. Cache & Performance Strategy
+- **In-Memory `SearchResultCache`**: Catalog data and search results are cached in memory using a high-performance `HashMap` with a **5-minute TTL** (`CACHE_TTL_MS = 30000L`).
+- **Injectable Clock (`now`)**: To ensure 100% deterministic unit testing without relying on `Thread.sleep` or static system time, `SearchResultCache` accepts an injectable clock function (`now: () -> Long = System::currentTimeMillis`).
+- **Cache-First Repository Flow (`SeriesRepositoryImpl`)**: Requests check the cache first (**Cache Hit** returns data instantly without network overhead; **Cache Miss / Expired** fetches fresh data via `safeApiCall`, updates the cache, and returns the result).
+
+### 5. Local Persistence (Room Database & Favorites)
+- **Room Database (`SeriesDatabase` & `SeriesDao`)**: Local SQLite persistence for managing user favorite series (`favorite_series` table).
+- **Reactive Favorites Observation**: `observeFavorites()` exposes a reactive `Flow<Set<Long>>` via Room, allowing real-time UI updates across the catalog and popular list whenever favorites are toggled.
+- **Optimistic UI Updates with Revert**: Toggling a favorite updates the UI state optimistically immediately; if the database operation fails (`LocalErrorCodes.LOCAL_PERSISTENCE_FAILED`), the favorite state is reverted and a Snackbar error effect is emitted.
+
+### 6. Quality Harness & Verification Pipeline
 ```mermaid
 graph TD
     START([Developer / AI Agent Change]) --> SPOTLESS[Spotless Format: ./gradlew spotlessApply]
@@ -71,26 +93,30 @@ graph TD
     VERIFIED -->|No| FIX[Fix Lints / Tests]
     FIX --> START
 ```
-
 ---
 
-## 📐 Core Principles & Design Philosophy
-
-- **Clean Architecture + MVVM + UDF**: Unidirectional Data Flow keeps UI predictable and state mutations ironclad.
-- **Strict Modularity**: Zero horizontal coupling between features. Every feature is an isolated vertical slice.
-- **Agent-Ready**: Pre-configured with `.agent/` instructions, EARS specs, and specialized skills for autonomous AI agent collaboration.
-
----
 
 ## 🤖 AI Agent Workflow (3 Operating Modes)
 
-Autonomous work is structured in three strictly separated modes, each with its own protocol under `.agent/rules/` and a mandatory **Human Gate** before moving forward:
+Autonomous work is structured in three strictly separated modes, each with its own protocol under `.agent/rules/`, integration of the accessibility skill (`accessibility-audit`), and a mandatory **Human Gate** before moving forward:
 
 ```mermaid
-graph LR
-    SW[Mode 1: SPEC_WRITER<br/>Design Only] -->|Human Gate:<br/>spec approval| PL[Mode 2: PLANNER<br/>Implementation Planning]
-    PL -->|Human Gate:<br/>plan approval| IM[Mode 3: IMPLEMENTER<br/>Coding & Testing]
-    IM -->|Verification harness| DONE([Feature Complete])
+graph TD
+    subgraph Mode 1: Design Phase
+        SW[Mode 1: SPEC_WRITER<br/>EARS Spec Creation] -->|Human Gate:<br/>Spec Approval| PL
+    end
+
+    subgraph Mode 2: Planning Phase
+        PL[Mode 2: PLANNER<br/>Task Breakdown & REQ Traceability] -->|Human Gate:<br/>Plan Approval| IM
+    end
+
+    subgraph Mode 3: Execution & Quality Phase
+        IM[Mode 3: IMPLEMENTER<br/>Clean Architecture & MVVM] --> A11Y[Accessibility Audit Skill<br/>accessibility-audit<br/>48dp Target, TalkBack, Semantics]
+        A11Y --> VER[Verification Harness<br/>Spotless, Detekt, Unit Tests]
+        VER -->|Pass| DONE([Feature Complete])
+        VER -->|Fail| FIX[Fix Lints / Tests / A11y]
+        FIX --> IM
+    end
 ```
 
 | Mode | Protocol | Input | Output | Restriction |
@@ -101,6 +127,16 @@ graph LR
 
 - **Spec traceability**: every plan task references the requirements (REQ-xx) it implements; a requirement with no task stops the process.
 - **Human Gates**: neither implementation nor planning proceeds without explicit written approval from the user in the current conversation.
+
+---
+
+## ♿ Accessibility & UI Compliance (`accessibility-audit` Skill)
+
+Inclusive design is a first-class citizen in ChallengeIberia. Every UI component developed across feature modules must adhere to accessibility standards enforced via our built-in agent skill (`.agent/skills/accessibility-audit/SKILL.md`):
+- **48dp Touch Target Rule**: All interactive elements (buttons, icons with actions, chips) must guarantee a minimum touch target of `48.dp x 48.dp`.
+- **Content Descriptions**: Informative images and icon buttons must use explicit string resources (`stringResource(R.string.xxx)`), while purely decorative assets must set `contentDescription = null`.
+- **TalkBack Semantics**: Complex cards and list items must group descendants using `Modifier.semantics(mergeDescendants = true)` for screen reader clarity.
+- **Scalable Typography**: Use `sp` units for all text to respect system font scaling preferences.
 
 ---
 
@@ -116,76 +152,9 @@ Centralized in `gradle/libs.versions.toml`:
 
 ---
 
-## ♿ Accessibility & UI Compliance (`accessibility-audit` Skill)
-
-Inclusive design is a first-class citizen in ChallengeIberia. Every UI component developed across feature modules must adhere to accessibility standards enforced via our built-in agent skill (`.agent/skills/accessibility-audit/SKILL.md`):
-- **48dp Touch Target Rule**: All interactive elements (buttons, icons with actions, chips) must guarantee a minimum touch target of `48.dp x 48.dp`.
-- **Content Descriptions**: Informative images and icon buttons must use explicit string resources (`stringResource(R.string.xxx)`), while purely decorative assets must set `contentDescription = null`.
-- **TalkBack Semantics**: Complex cards and list items must group descendants using `Modifier.semantics(mergeDescendants = true)` for screen reader clarity.
-- **Scalable Typography**: Use `sp` units for all text to respect system font scaling preferences.
-
----
-
 ## 🛡️ Verification Protocol
 
-Never merge without passing the golden triad:
+Never commit without passing the verifications:
 ```bash
 ./gradlew spotlessApply detekt testDebugUnitTest
 ```
-
----
-
-## ✏️ Renaming the Project
-
-This is a template — make it yours. Run the interactive rename script from the project root to fully rebrand it (project name, base package, `applicationId`, namespaces, source directories and the `Application` class):
-
-```bash
-./rename-project.sh
-```
-
-It will prompt for the new project name and base package, show a summary, and ask for confirmation. Non-interactive usage is also supported:
-
-```bash
-./rename-project.sh --name "MyApp" --package com.example.myapp
-./rename-project.sh --dry-run   # preview the changes without applying them
-```
-
-> ⚠️ The script requires a clean git working tree (it uses `git mv` to preserve file history). After renaming, run `./gradlew clean assembleDebug` and the verification harness.
-
----
-
-## 🛠️ Guide: Spun-up a New Feature Module
-
-> 💡 **Tip**: You can follow the manual example below step-by-step, or simply ask your AI coding agent to generate and wire the new feature module for you automatically!
-
-1. **Create Module Directory**: `features/<feature_name>/`
-2. **Configure `build.gradle.kts`**:
-   ```kotlin
-   plugins {
-       id("com.android.library")
-       alias(libs.plugins.kotlin.compose)
-       alias(libs.plugins.kotlin.serialization)
-       alias(libs.plugins.spotless)
-       alias(libs.plugins.detekt)
-   }
-
-   android {
-       namespace = "com.challengeiberia.features.<feature_name>"
-   }
-
-   dependencies {
-       implementation(project(":core:common"))
-       implementation(project(":core:resources"))
-       implementation(platform(libs.androidx.compose.bom))
-       implementation(libs.bundles.common)
-       implementation(libs.bundles.compose)
-       implementation(libs.bundles.koin)
-       debugImplementation(libs.androidx.compose.ui.tooling)
-
-       testImplementation(libs.bundles.test)
-       androidTestImplementation(libs.bundles.androidTest)
-   }
-   ```
-3. **Register in `settings.gradle.kts`**: `include(":features:<feature_name>")`
-4. **Implement Clean Layers**: Domain, Data, Presentation.
-5. **Verify**: Run `./gradlew spotlessApply detekt testDebugUnitTest`.

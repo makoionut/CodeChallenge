@@ -1,4 +1,4 @@
-package com.challengeiberia.features.series.presentation
+package com.challengeiberia.features.series.presentation.contracts
 
 import com.challengeiberia.features.series.domain.model.Series
 import com.challengeiberia.features.series.domain.model.SeriesError
@@ -18,6 +18,7 @@ data class SeriesUiState(
     val searchQuery: String = "",
     val isSearching: Boolean = false,
     val searchResults: List<Series>? = null,
+    val favorites: List<Series> = emptyList(),
     val error: SeriesError? = null,
 )
 
@@ -30,7 +31,7 @@ sealed interface SeriesUiEvent {
     data object ClearSearch : SeriesUiEvent
     data class GenreFilterSelected(val genre: String?) : SeriesUiEvent
     data object FavoritesFilterToggled : SeriesUiEvent
-    data class FavoriteToggled(val seriesId: Long) : SeriesUiEvent
+    data class FavoriteToggled(val series: Series) : SeriesUiEvent
     data object RefreshRequested : SeriesUiEvent
     data object RetryRequested : SeriesUiEvent
 }

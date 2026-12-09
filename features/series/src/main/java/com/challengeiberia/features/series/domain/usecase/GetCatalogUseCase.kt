@@ -18,11 +18,11 @@ class GetCatalogUseCase(
         combine(
             repository.observeFavorites(),
             kotlinx.coroutines.flow.flow { emit(repository.getCatalog()) },
-        ) { favoriteIds, catalogResource ->
+        ) { favorites, catalogResource ->
             when (catalogResource) {
                 is Resource.Success -> Resource.Success(
                     catalogResource.data.map { series ->
-                        series.copy(isFavorite = series.id in favoriteIds)
+                        series.copy(isFavorite = series.id in favorites.map { it.id }.toSet())
                     },
                 )
                 is Resource.Error -> catalogResource

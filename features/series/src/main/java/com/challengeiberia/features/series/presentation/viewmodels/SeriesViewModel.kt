@@ -1,16 +1,20 @@
-package com.challengeiberia.features.series.presentation
+package com.challengeiberia.features.series.presentation.viewmodels
 
 import com.challengeiberia.core.common.base.BaseViewModel
 import com.challengeiberia.core.common.model.Resource
+import com.challengeiberia.core.common.network.ApiLogger
 import com.challengeiberia.features.series.domain.model.Series
 import com.challengeiberia.features.series.domain.model.SeriesError
 import com.challengeiberia.features.series.domain.usecase.GetCatalogUseCase
 import com.challengeiberia.features.series.domain.usecase.GetTopPopularUseCase
+import com.challengeiberia.features.series.domain.usecase.ObserveFavoritesUseCase
 import com.challengeiberia.features.series.domain.usecase.SearchSeriesUseCase
 import com.challengeiberia.features.series.domain.usecase.ToggleFavoriteUseCase
+import com.challengeiberia.features.series.presentation.contracts.SeriesUiEffect
+import com.challengeiberia.features.series.presentation.contracts.SeriesUiEvent
+import com.challengeiberia.features.series.presentation.contracts.SeriesUiState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -30,6 +34,7 @@ class SeriesViewModel(
     private val getTopPopularUseCase: GetTopPopularUseCase,
     private val searchSeriesUseCase: SearchSeriesUseCase,
     private val toggleFavoriteUseCase: ToggleFavoriteUseCase,
+    private val observeFavoritesUseCase: ObserveFavoritesUseCase,
 ) : BaseViewModel<SeriesUiState, SeriesUiEvent, SeriesUiEffect>(SeriesUiState()) {
 
     private var searchJob: Job? = null
@@ -37,6 +42,17 @@ class SeriesViewModel(
 
     init {
         loadCatalog()
+        observeFavorites()
+    }
+
+    /** Keeps `favorites` (and the favorites-only view) in sync with Room. */
+    private fun observeFavorites() {
+        launch {
+            observeFavoritesUseCase().collect { favorites ->
+                setState { copy(favorites = favorites) }
+                applyFilters()
+            }
+        }
     }
 
     override fun handleEvent(event: SeriesUiEvent) {
@@ -46,7 +62,7 @@ class SeriesViewModel(
             SeriesUiEvent.ClearSearch -> onClearSearch()
             is SeriesUiEvent.GenreFilterSelected -> onGenreFilterSelected(event.genre)
             SeriesUiEvent.FavoritesFilterToggled -> onFavoritesFilterToggled()
-            is SeriesUiEvent.FavoriteToggled -> onFavoriteToggled(event.seriesId)
+            is SeriesUiEvent.FavoriteToggled -> onFavoriteToggled(event.series)
             SeriesUiEvent.RefreshRequested -> onRefreshRequested()
             SeriesUiEvent.RetryRequested -> loadCatalog()
         }
@@ -54,32 +70,40 @@ class SeriesViewModel(
 
     // region Catalog
 
+    @Suppress("TooGenericExceptionCaught")
     private fun loadCatalog() {
         setState { copy(isLoading = true, error = null) }
         launch {
-            getCatalogUseCase().collect { resource ->
-                when (resource) {
-                    is Resource.Success -> {
-                        val catalog = resource.data
-                        setState {
+            try {
+                getCatalogUseCase().collect { resource ->
+                    when (resource) {
+                        is Resource.Success -> {
+                            val catalog = resource.data
+                            setState {
+                                copy(
+                                    isLoading = false,
+                                    topPopular = getTopPopularUseCase(catalog),
+                                    catalog = catalog,
+                                    availableGenres = catalog.flatMap { it.genres }.distinct().sorted(),
+                                    error = null,
+                                )
+                            }
+                            applyFilters()
+                        }
+                        is Resource.Error -> setState {
                             copy(
                                 isLoading = false,
-                                topPopular = getTopPopularUseCase(catalog),
-                                catalog = catalog,
-                                availableGenres = catalog.flatMap { it.genres }.distinct().sorted(),
-                                error = null,
+                                error = mapCodeToError(resource.code),
                             )
                         }
-                        applyFilters()
+                        Resource.Loading -> Unit
                     }
-                    is Resource.Error -> setState {
-                        copy(
-                            isLoading = false,
-                            error = mapCodeToError(resource.code),
-                        )
-                    }
-                    Resource.Loading -> Unit
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                ApiLogger.d("CATALOG FAILED <- unexpected error: ${e.message}")
+                setState { copy(isLoading = false, error = SeriesError.UNKNOWN) }
             }
         }
     }
@@ -91,6 +115,9 @@ class SeriesViewModel(
     private fun onSearchQueryChanged(query: String) {
         setState { copy(searchQuery = query) }
         if (query.isBlank()) {
+            if (searchJob?.isActive == true) {
+                ApiLogger.d("SEARCH CANCELLED (query cleared), job=${searchJob.hashCode()}")
+            }
             searchJob?.cancel()
             setState { copy(isSearching = false, searchResults = null) }
             return
@@ -99,6 +126,9 @@ class SeriesViewModel(
     }
 
     private fun onSearchSubmitted() {
+        if (searchJob?.isActive == true) {
+            ApiLogger.d("SEARCH CANCELLED (search submitted), job=${searchJob.hashCode()}")
+        }
         searchJob?.cancel()
         val query = currentState.searchQuery
         if (query.isNotBlank()) {
@@ -107,6 +137,9 @@ class SeriesViewModel(
     }
 
     private fun scheduleSearch() {
+        if (searchJob?.isActive == true) {
+            ApiLogger.d("SEARCH CANCELLED (debounced by new keystroke), job=${searchJob.hashCode()}")
+        }
         searchJob?.cancel()
         val query = currentState.searchQuery
         val token = searchSequence.incrementAndGet()
@@ -118,10 +151,16 @@ class SeriesViewModel(
 
     private fun executeSearch(query: String, token: Long = searchSequence.incrementAndGet()) {
         setState { copy(isSearching = true) }
-        launch {
+        ApiLogger.d("SEARCH START -> query=\"$query\", token=$token")
+        // Track the collection job so a new query cancels the in-flight one;
+        // otherwise every keystroke fires its own remote call.
+        searchJob = launch {
             searchSeriesUseCase(query).collect { resource ->
                 // Discard results from a superseded query.
-                if (token != searchSequence.get()) return@collect
+                if (token != searchSequence.get()) {
+                    ApiLogger.d("SEARCH DISCARDED (superseded) query=\"$query\", token=$token")
+                    return@collect
+                }
                 when (resource) {
                     is Resource.Success -> setState {
                         copy(isSearching = false, searchResults = resource.data)
@@ -135,13 +174,19 @@ class SeriesViewModel(
                     }
                     Resource.Loading -> Unit
                 }
+                if (resource !is Resource.Loading) applyFilters()
             }
         }
     }
 
     private fun onClearSearch() {
+        if (searchJob?.isActive == true) {
+            ApiLogger.d("SEARCH CANCELLED (search cleared), job=${searchJob.hashCode()}")
+        }
         searchJob?.cancel()
         setState { copy(searchQuery = "", isSearching = false, searchResults = null) }
+        // Restore the catalog view after clearing the search.
+        loadCatalog()
     }
 
     // endregion
@@ -160,13 +205,14 @@ class SeriesViewModel(
 
     private fun applyFilters() {
         val state = currentState
-        val source = state.searchResults ?: state.catalog
-        val favoriteIds = state.catalog.filter { it.isFavorite }.map { it.id }.toSet()
-        val visible = source
-            .asSequence()
-            .filter { if (state.favoritesOnly) it.id in favoriteIds else true }
-            .filter { if (state.selectedGenre != null) state.selectedGenre in it.genres else true }
-            .toList()
+        val visible = if (state.favoritesOnly) {
+            // Favorites come from Room, so they render even if the catalog
+            // or search results are empty or stale.
+            state.favorites
+        } else {
+            val source = state.searchResults ?: state.catalog
+            source.filter { if (state.selectedGenre != null) state.selectedGenre in it.genres else true }
+        }
         setState { copy(visibleShows = visible) }
     }
 
@@ -174,7 +220,8 @@ class SeriesViewModel(
 
     // region Favorites
 
-    private fun onFavoriteToggled(seriesId: Long) {
+    private fun onFavoriteToggled(series: Series) {
+        val seriesId = series.id
         // Optimistic update across topPopular, catalog and searchResults.
         setState {
             fun toggle(list: List<Series>) = list.map {
@@ -188,7 +235,7 @@ class SeriesViewModel(
         }
         applyFilters()
         launch {
-            when (toggleFavoriteUseCase(seriesId)) {
+            when (toggleFavoriteUseCase(series)) {
                 is Resource.Success -> Unit
                 is Resource.Error -> {
                     revertFavorite(seriesId)

@@ -1,6 +1,7 @@
 package com.challengeiberia.features.series.presentation.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,8 +41,9 @@ import com.challengeiberia.features.series.domain.model.Series
 @Composable
 fun TopPopularCarousel(
     shows: List<Series>,
-    onFavoriteToggled: (Long) -> Unit,
+    onFavoriteToggled: (Series) -> Unit,
     modifier: Modifier = Modifier,
+    onShowClick: (Long) -> Unit = {},
 ) {
     LazyRow(
         modifier = modifier,
@@ -49,7 +51,11 @@ fun TopPopularCarousel(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(items = shows, key = { it.id }) { show ->
-            TopPopularCard(show = show, onFavoriteToggled = onFavoriteToggled)
+            TopPopularCard(
+                show = show,
+                onFavoriteToggled = onFavoriteToggled,
+                onShowClick = onShowClick,
+            )
         }
     }
 }
@@ -61,13 +67,15 @@ fun TopPopularCarousel(
 @Composable
 private fun TopPopularCard(
     show: Series,
-    onFavoriteToggled: (Long) -> Unit,
+    onFavoriteToggled: (Series) -> Unit,
+    onShowClick: (Long) -> Unit,
 ) {
     Box(
         modifier = Modifier
             .height(220.dp)
             .width(160.dp)
-            .clip(RoundedCornerShape(16.dp)),
+            .clip(RoundedCornerShape(16.dp))
+            .clickable { onShowClick(show.id) },
     ) {
         AsyncImage(
             model = show.posterUrl,
@@ -87,7 +95,7 @@ private fun TopPopularCard(
         )
         // Favorite toggle — top-right.
         IconButton(
-            onClick = { onFavoriteToggled(show.id) },
+            onClick = { onFavoriteToggled(show) },
             modifier = Modifier.align(Alignment.TopEnd),
         ) {
             Icon(

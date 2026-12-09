@@ -14,4 +14,22 @@
     <string name="series_action_clear_search">Limpiar búsqueda</string>
     <string name="series_rating_accessibility">Calificación %1$s</string>
     <string name="series_favorite_accessibility">Alternar favorito para %1$s</string>
+
+    <string name="series_details_screen_title">Detalles de la Serie</string>
+    <string name="series_details_action_back">Volver</string>
+    <string name="series_details_section_info">Información</string>
+    <string name="series_details_section_cast">Elenco</string>
+    <string name="series_details_status_label">Estado</string>
+    <string name="series_details_genres_label">Géneros</string>
+    <string name="series_details_premiere_label">Estreno</string>
+    <string name="series_details_ended_label">Finalizó</string>
+    <string name="series_details_rating_label">Calificación</string>
+    <string name="series_details_language_label">Idioma</string>
+    <string name="series_details_type_label">Tipo</string>
+    <string name="series_details_network_label">Canal</string>
+    <string name="series_details_schedule_label">Horario</string>
+    <string name="series_details_runtime_label">Duración promedio</string>
+    <string name="series_details_runtime_minutes">%1$d min</string>
+    <string name="series_details_official_site_label">Sitio oficial</string>
+    <string name="series_details_error_network">No se pudieron cargar los detalles de la serie. Verifica tu conexión e inténtalo de nuevo.</string>
 </resources>

@@ -1,17 +1,22 @@
-package com.challengeiberia.features.series.presentation
+package com.challengeiberia.features.series.presentation.viewmodel
 
 import app.cash.turbine.test
 import com.challengeiberia.core.common.model.Resource
 import com.challengeiberia.features.series.domain.model.Series
 import com.challengeiberia.features.series.domain.usecase.GetCatalogUseCase
 import com.challengeiberia.features.series.domain.usecase.GetTopPopularUseCase
+import com.challengeiberia.features.series.domain.usecase.ObserveFavoritesUseCase
 import com.challengeiberia.features.series.domain.usecase.SearchSeriesUseCase
 import com.challengeiberia.features.series.domain.usecase.ToggleFavoriteUseCase
+import com.challengeiberia.features.series.presentation.contracts.SeriesUiEvent
+import com.challengeiberia.features.series.presentation.viewmodels.SeriesViewModel
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -37,6 +42,7 @@ class SeriesViewModelTest {
     private val getTopPopularUseCase = GetTopPopularUseCase()
     private val searchSeriesUseCase: SearchSeriesUseCase = mockk()
     private val toggleFavoriteUseCase: ToggleFavoriteUseCase = mockk()
+    private val observeFavoritesUseCase: ObserveFavoritesUseCase = mockk()
 
     private lateinit var viewModel: SeriesViewModel
 
@@ -63,16 +69,20 @@ class SeriesViewModelTest {
         series(10, 5.0),
     )
 
+    private val favoritesFlow = MutableStateFlow<List<Series>>(emptyList())
+
     @Before
     fun setUp() = runTest {
         Dispatchers.setMain(testDispatcher)
         coEvery { getCatalogUseCase() } returns flowOf(Resource.Success(catalog))
         coEvery { getCatalogUseCase.invoke() } returns flowOf(Resource.Success(catalog))
+        every { observeFavoritesUseCase() } returns favoritesFlow
         viewModel = SeriesViewModel(
             getCatalogUseCase = getCatalogUseCase,
             getTopPopularUseCase = getTopPopularUseCase,
             searchSeriesUseCase = searchSeriesUseCase,
             toggleFavoriteUseCase = toggleFavoriteUseCase,
+            observeFavoritesUseCase = observeFavoritesUseCase,
         )
         advanceUntilIdle()
     }
@@ -132,9 +142,9 @@ class SeriesViewModelTest {
 
     @Test
     fun `given FavoriteToggled when event then state reflects new favorite immediately (optimistic)`() = runTest {
-        coEvery { toggleFavoriteUseCase(1L) } returns Resource.Success(true)
+        coEvery { toggleFavoriteUseCase(series(1)) } returns Resource.Success(true)
 
-        viewModel.onEvent(SeriesUiEvent.FavoriteToggled(1L))
+        viewModel.onEvent(SeriesUiEvent.FavoriteToggled(series(1)))
 
         // Optimistic: visible before toggle coroutine runs.
         assertTrue(viewModel.uiState.value.catalog.first { it.id == 1L }.isFavorite)
@@ -144,8 +154,10 @@ class SeriesViewModelTest {
 
     @Test
     fun `given favoritesOnly active when toggled then visibleShows contains only favorited shows`() = runTest {
-        coEvery { toggleFavoriteUseCase(2L) } returns Resource.Success(true)
-        viewModel.onEvent(SeriesUiEvent.FavoriteToggled(2L))
+        coEvery { toggleFavoriteUseCase(series(2)) } returns Resource.Success(true)
+        viewModel.onEvent(SeriesUiEvent.FavoriteToggled(series(2)))
+        // Room emits the persisted favorite with the full snapshot.
+        favoritesFlow.value = listOf(series(2).copy(isFavorite = true))
         advanceUntilIdle()
 
         viewModel.onEvent(SeriesUiEvent.FavoritesFilterToggled)
@@ -186,16 +198,32 @@ class SeriesViewModelTest {
         advanceUntilIdle()
 
         viewModel.onEvent(SeriesUiEvent.ClearSearch)
+        advanceUntilIdle()
 
         assertEquals("", viewModel.uiState.value.searchQuery)
         assertNull(viewModel.uiState.value.searchResults)
     }
 
     @Test
-    fun `given FavoriteToggled when persistence fails then optimistic update is reverted`() = runTest {
-        coEvery { toggleFavoriteUseCase(1L) } returns Resource.Error(3001)
+    fun `given ClearSearch when search results visible then catalog is reloaded`() = runTest {
+        coEvery { searchSeriesUseCase("lost") } returns flowOf(Resource.Success(listOf(series(100))))
+        viewModel.onEvent(SeriesUiEvent.SearchQueryChanged("lost"))
+        advanceTimeBy(SeriesViewModel.SEARCH_DEBOUNCE_MS)
+        advanceUntilIdle()
 
-        viewModel.onEvent(SeriesUiEvent.FavoriteToggled(1L))
+        viewModel.onEvent(SeriesUiEvent.ClearSearch)
+        advanceUntilIdle()
+
+        coVerify(exactly = 2) { getCatalogUseCase() }
+        assertEquals(catalog, viewModel.uiState.value.catalog)
+        assertFalse(viewModel.uiState.value.isLoading)
+    }
+
+    @Test
+    fun `given FavoriteToggled when persistence fails then optimistic update is reverted`() = runTest {
+        coEvery { toggleFavoriteUseCase(series(1)) } returns Resource.Error(3001)
+
+        viewModel.onEvent(SeriesUiEvent.FavoriteToggled(series(1)))
         advanceUntilIdle()
 
         assertFalse(viewModel.uiState.value.catalog.first { it.id == 1L }.isFavorite)

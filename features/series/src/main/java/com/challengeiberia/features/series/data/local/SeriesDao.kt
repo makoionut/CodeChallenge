@@ -12,6 +12,10 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface SeriesDao {
 
+    /** Observe all favorite rows, newest first. */
+    @Query("SELECT * FROM favorite_series ORDER BY toggledAt DESC")
+    fun observeFavoriteSeries(): Flow<List<FavoriteSeriesEntity>>
+
     /** Observe all favorite series ids as a cold Flow. */
     @Query("SELECT seriesId FROM favorite_series")
     fun observeFavoriteIds(): Flow<List<Long>>

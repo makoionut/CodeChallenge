@@ -94,10 +94,12 @@ data class CastMember(
 )
 ```
 
-**Repository Interface** (new contract alongside the existing `SeriesRepository`)
+**Repository Interface** (methods added to the existing `SeriesRepository` contract — single repository for the whole feature)
 
 ```kotlin
-interface SeriesDetailsRepository {
+interface SeriesRepository {
+    // ... existing library methods (getCatalog, searchSeries, observeFavorites, toggleFavorite)
+
     /** Full show record. */
     suspend fun getSeriesDetails(seriesId: Long): Resource<SeriesDetails>
 
@@ -110,14 +112,14 @@ interface SeriesDetailsRepository {
 
 | UseCase | Signature | Responsibility |
 |---|---|---|
-| `GetSeriesDetailsUseCase` | `suspend operator fun invoke(seriesId: Long): Resource<SeriesDetails>` | Validate positive id, delegate to repository. |
-| `GetSeriesCastUseCase` | `suspend operator fun invoke(seriesId: Long): Resource<List<CastMember>>` | Delegate to repository. |
+| `GetSeriesDetailsUseCase` | `suspend operator fun invoke(seriesId: Long): Resource<SeriesDetails>` | Validate positive id, delegate to `SeriesRepository`. |
+| `GetSeriesCastUseCase` | `suspend operator fun invoke(seriesId: Long): Resource<List<CastMember>>` | Delegate to `SeriesRepository`. |
 
 ### 3.2 Data Layer
 
 **Repository Implementation**
 
-- `SeriesDetailsRepositoryImpl(seriesRemoteDataSource, dispatchers)` : `SeriesDetailsRepository`
+- `SeriesRepositoryImpl` (existing) extended with `getSeriesDetails` / `getCast` — no separate details repository.
 
 **Data Sources**
 
@@ -227,7 +229,7 @@ sealed interface SeriesDetailsUiEffect {
 - **`GetSeriesDetailsUseCaseTest`**:
   - `given invalid (non-positive) id when invoke then emits Error without calling repository`
   - `given repository returns Success when invoke then returns details`
-- **`SeriesDetailsRepositoryImplTest`**:
+- **`SeriesRepositoryImplTest`** (details cases merged into the existing library repository test):
   - `given remote success when getSeriesDetails then maps all fields (HTML stripped, network fallback to webChannel, hero fallback to medium)`
   - `given remote failure when getSeriesDetails then emits Error`
 - **`SeriesDetailsViewModelTest`** (Turbine):
