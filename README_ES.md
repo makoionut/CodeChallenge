@@ -138,6 +138,28 @@ El diseño inclusivo es ciudadano de primera clase en ChallengeIberia. Cada comp
 
 ---
 
+## 💡 Cómo Funciona
+
+ChallengeIberia es una aplicación moderna de consulta de series de TV basada en la API pública de TVmaze. Su flujo operativo y características principales incluyen:
+
+1. **Catálogo y Carrusel Popular**: Al abrir la app, se obtienen las series de forma paginada y se muestran los 7 títulos más populares en un carrusel superior interactivo, junto con el catálogo general.
+2. **Búsqueda en Tiempo Real con Debounce**: Al escribir en la barra de búsqueda superior, se aplica un **debounce de 400 ms** para evitar peticiones excesivas mientras el usuario escribe.
+3. **Pantalla de Detalle**: Al seleccionar cualquier serie, se navega hacia la pantalla de detalle que muestra información exhaustiva (sinopsis saneada de HTML, estado, géneros traducidos, fecha de estreno, valoración, horario, canal y miembros del reparto).
+4. **Sistema de Favoritos (Room)**: Permite marcar series como favoritas con actualización optimista de UI y persistencia reactiva local en SQLite mediante Room.
+
+> [!NOTE]
+> 🔍 **Monitoreo de Caché y Cancelación en Logcat**:
+> Para verificar en tiempo real el comportamiento del **caché** (Cache Hit vs Cache Miss / Expiración por TTL) y la **cancelación de tareas en vuelo** al escribir rápidamente en la búsqueda, abre Logcat en Android Studio y filtra por el tag:
+> ```text
+> tag:ApiLogger
+> ```
+> Podrás observar registros detallados como:
+> - `CACHE HIT <- getCatalog (...)` / `CACHE HIT <- searchSeries ...`
+> - `CACHE MISS -> getCatalog` / `CACHE MISS -> searchSeries ...`
+> - `SEARCH CANCELLED (debounced by new keystroke), job=...`
+
+---
+
 ## 📱 Así se ve
 
 <p align="center">

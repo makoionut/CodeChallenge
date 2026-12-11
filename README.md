@@ -140,6 +140,28 @@ Inclusive design is a first-class citizen in ChallengeIberia. Every UI component
 
 ---
 
+## 💡 How it Works
+
+ChallengeIberia is a modern TV series exploration application powered by the public TVmaze API. Its core operational flow and features include:
+
+1. **Catalog & Top Popular Carousel**: Upon opening the app, shows are loaded paginated and the top 7 most popular titles are displayed in an interactive top carousel alongside the main catalog.
+2. **Real-Time Search with Debounce**: As-you-type search queries are throttled with a **400 ms debounce** to prevent redundant network requests while typing.
+3. **Series Details Screen**: Selecting any show navigates to a detail view displaying comprehensive metadata (HTML-sanitized synopsis, status, localized genres, premiere date, rating, schedule, network, and cast members).
+4. **Favorites System (Room)**: Allows toggling series as favorites with optimistic UI updates and local reactive persistence via Room SQLite database.
+
+> [!NOTE]
+> 🔍 **Monitoring Cache & Cancellation via Logcat**:
+> To verify in real time the behavior of **in-memory caching** (Cache Hit vs Cache Miss / TTL Expiration) and **in-flight task cancellation** while typing quickly in search, open Logcat in Android Studio and filter by tag:
+> ```text
+> tag:ApiLogger
+> ```
+> You will observe detailed diagnostics such as:
+> - `CACHE HIT <- getCatalog (...)` / `CACHE HIT <- searchSeries ...`
+> - `CACHE MISS -> getCatalog` / `CACHE MISS -> searchSeries ...`
+> - `SEARCH CANCELLED (debounced by new keystroke), job=...`
+
+---
+
 ## 📱 How it Looks
 
 <p align="center">
