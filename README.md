@@ -142,7 +142,7 @@ Inclusive design is a first-class citizen in ChallengeIberia. Every UI component
 
 ## 💡 How it Works
 
-ChallengeIberia is a modern TV series exploration application powered by the public TVmaze API. Its core operational flow and features include:
+This is a modern TV series exploration application powered by the public TVmaze API. Its core operational flow and features include:
 
 1. **Catalog & Top Popular Carousel**: Upon opening the app, shows are loaded paginated and the top 7 most popular titles are displayed in an interactive top carousel alongside the main catalog.
 2. **Real-Time Search with Debounce**: As-you-type search queries are throttled with a **400 ms debounce** to prevent redundant network requests while typing.

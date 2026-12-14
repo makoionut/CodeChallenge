@@ -140,7 +140,7 @@ El diseño inclusivo es ciudadano de primera clase en ChallengeIberia. Cada comp
 
 ## 💡 Cómo Funciona
 
-ChallengeIberia es una aplicación moderna de consulta de series de TV basada en la API pública de TVmaze. Su flujo operativo y características principales incluyen:
+Esta es una aplicación moderna de consulta de series de TV basada en la API pública de TVmaze. Su flujo operativo y características principales incluyen:
 
 1. **Catálogo y Carrusel Popular**: Al abrir la app, se obtienen las series de forma paginada y se muestran los 7 títulos más populares en un carrusel superior interactivo, junto con el catálogo general.
 2. **Búsqueda en Tiempo Real con Debounce**: Al escribir en la barra de búsqueda superior, se aplica un **debounce de 400 ms** para evitar peticiones excesivas mientras el usuario escribe.
